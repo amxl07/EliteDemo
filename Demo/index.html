@@ -1315,6 +1315,547 @@
                 justify-content: center;
             }
         }
+
+        /* ═══════════════════════════════════════════
+           CHAT WIDGET (bottom-left AI assistant)
+           ═══════════════════════════════════════════ */
+        #chat-widget {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 9998;
+            font-family: var(--font-body);
+        }
+
+        @keyframes chat-pulse-ring {
+            0% { transform: scale(1); opacity: 0.7; }
+            80%, 100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        @keyframes chat-bounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+            40% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        @keyframes chat-slide-up {
+            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes chat-msg-in-left {
+            from { opacity: 0; transform: translateX(-16px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes chat-msg-in-right {
+            from { opacity: 0; transform: translateX(16px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes chat-online-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(46, 213, 115, 0.6); }
+            50% { box-shadow: 0 0 0 4px rgba(46, 213, 115, 0); }
+        }
+
+        .chat-launcher {
+            position: relative;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+            border: 1.5px solid var(--gold-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 32px rgba(0,0,0,0.4), 0 0 0 0 rgba(201,168,76,0.4);
+            transition: all 0.4s var(--ease-out-expo);
+        }
+
+        .chat-launcher::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-500);
+            animation: chat-pulse-ring 2s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .chat-launcher:hover {
+            transform: scale(1.06);
+            border-color: var(--gold-400);
+            box-shadow: 0 14px 42px rgba(0,0,0,0.5), 0 0 28px rgba(201,168,76,0.4);
+        }
+
+        .chat-launcher svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--gold-500);
+            transition: transform 0.3s ease;
+        }
+
+        .chat-launcher:hover svg {
+            transform: scale(1.05);
+        }
+
+        .chat-launcher .chat-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 20px;
+            height: 20px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--navy-900);
+        }
+
+        #chat-widget.open .chat-launcher {
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .chat-panel {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 380px;
+            height: 580px;
+            max-height: calc(100vh - 48px);
+            background: linear-gradient(180deg, var(--navy-900) 0%, #0a1524 100%);
+            border: 1px solid rgba(201,168,76,0.22);
+            border-radius: 20px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(201,168,76,0.05);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom left;
+        }
+
+        #chat-widget.open .chat-panel {
+            display: flex;
+            animation: chat-slide-up 0.4s var(--ease-out-expo);
+        }
+
+        .chat-header {
+            position: relative;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+            border-bottom: 1px solid rgba(201,168,76,0.15);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .chat-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+            opacity: 0.5;
+        }
+
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--navy-900);
+        }
+
+        .chat-header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-title {
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: var(--white);
+            line-height: 1.2;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chat-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2ed573;
+            animation: chat-online-pulse 2s ease-in-out infinite;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .chat-close svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .chat-close:hover {
+            color: var(--gold-500);
+            background: rgba(201,168,76,0.08);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(201,168,76,0.2);
+            border-radius: 3px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(201,168,76,0.4);
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 10px;
+            max-width: 88%;
+            align-items: flex-end;
+        }
+
+        .chat-msg.bot {
+            align-self: flex-start;
+            animation: chat-msg-in-left 0.35s var(--ease-out-expo);
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+            animation: chat-msg-in-right 0.35s var(--ease-out-expo);
+        }
+
+        .chat-msg-avatar {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-bottom: 2px;
+        }
+
+        .chat-msg-avatar svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--navy-900);
+        }
+
+        .chat-msg.user .chat-msg-avatar { display: none; }
+
+        .chat-bubble {
+            padding: 11px 15px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            word-wrap: break-word;
+        }
+
+        .chat-msg.bot .chat-bubble {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-secondary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-msg.user .chat-bubble {
+            background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+            color: var(--navy-900);
+            font-weight: 500;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bubble strong {
+            color: var(--gold-400);
+            font-weight: 600;
+        }
+
+        .chat-msg.user .chat-bubble strong { color: var(--navy-900); }
+
+        .chat-bubble a {
+            color: var(--gold-400);
+            text-decoration: underline;
+            text-decoration-color: rgba(201,168,76,0.3);
+            text-underline-offset: 2px;
+            font-weight: 500;
+        }
+
+        .chat-bubble a:hover { color: var(--gold-300); }
+
+        .chat-bubble .chat-card {
+            display: block;
+            margin-top: 10px;
+            padding: 12px 14px;
+            background: rgba(201,168,76,0.08);
+            border: 1px solid rgba(201,168,76,0.22);
+            border-radius: 10px;
+        }
+
+        .chat-bubble .chat-card + .chat-card { margin-top: 8px; }
+
+        .chat-bubble .chat-card-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gold-400);
+            margin-bottom: 4px;
+            letter-spacing: 0.02em;
+        }
+
+        .chat-bubble .chat-card-body {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .chat-bubble .chat-card-body a { display: inline-block; margin-top: 4px; }
+
+        .chat-bubble .chat-emergency-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 11px 16px;
+            background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+            color: var(--navy-900) !important;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-radius: 8px;
+            text-decoration: none;
+            letter-spacing: 0.02em;
+        }
+
+        .chat-bubble .chat-emergency-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--navy-900);
+        }
+
+        .chat-bubble .chat-confirm-btn {
+            display: block;
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px 16px;
+            background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+            color: var(--navy-900);
+            font-weight: 700;
+            font-size: 0.88rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 0.02em;
+            transition: all 0.3s ease;
+        }
+
+        .chat-bubble .chat-confirm-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(201,168,76,0.35);
+        }
+
+        .chat-typing {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 4px 2px;
+        }
+
+        .chat-typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--gold-500);
+            animation: chat-bounce 1.2s infinite ease-in-out;
+        }
+
+        .chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+        .chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+        .chat-quick-replies {
+            padding: 4px 18px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .chat-chip {
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--gold-400);
+            background: transparent;
+            border: 1px solid rgba(201,168,76,0.35);
+            padding: 7px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .chat-chip:hover {
+            background: var(--gold-500);
+            color: var(--navy-900);
+            border-color: var(--gold-500);
+            transform: translateY(-1px);
+        }
+
+        .chat-input-bar {
+            padding: 12px 14px 14px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            background: rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 11px 16px;
+            color: var(--white);
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input::placeholder { color: rgba(255,255,255,0.35); }
+
+        .chat-input:focus {
+            border-color: var(--gold-500);
+            background: rgba(255,255,255,0.07);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+        }
+
+        .chat-send {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--navy-900);
+            transform: translateX(1px);
+        }
+
+        .chat-send:hover {
+            transform: scale(1.06) rotate(-4deg);
+            box-shadow: 0 6px 20px rgba(201,168,76,0.4);
+        }
+
+        .chat-send:active { transform: scale(0.96); }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px; height: 1px;
+            padding: 0; margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            border: 0;
+        }
+
+        /* Chat widget responsive */
+        @media (max-width: 768px) {
+            #chat-widget {
+                bottom: 18px;
+                left: 18px;
+            }
+            .chat-panel {
+                width: 340px;
+                height: 540px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #chat-widget.open {
+                bottom: 0;
+                left: 0;
+                right: 0;
+                top: 0;
+            }
+            #chat-widget.open .chat-panel {
+                position: fixed;
+                width: 100vw;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+                bottom: 0;
+                left: 0;
+            }
+            #chat-widget .chat-launcher {
+                position: fixed;
+                bottom: 18px;
+                left: 18px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1767,6 +2308,44 @@
         </div>
     </footer>
 
+    <!-- ═══════════════════════ CHAT WIDGET (bottom-left) ═══════════════════════ -->
+    <div id="chat-widget">
+        <button class="chat-launcher" id="chatLauncher" aria-label="Open chat assistant">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z"/></svg>
+            <span class="chat-badge" id="chatBadge">1</span>
+        </button>
+
+        <div class="chat-panel" id="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+            <div class="chat-header">
+                <div class="chat-avatar">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2 15h-4v1h4v-1zm0 2h-4v1c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-1z"/></svg>
+                </div>
+                <div class="chat-header-text">
+                    <div class="chat-title" id="chatTitle">Elite Dental Assistant</div>
+                    <div class="chat-status">
+                        <span class="chat-status-dot"></span>
+                        Online now · Replies instantly
+                    </div>
+                </div>
+                <button class="chat-close" id="chatClose" aria-label="Close chat">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+            <div class="chat-quick-replies" id="chatQuickReplies"></div>
+
+            <form class="chat-input-bar" id="chatForm" autocomplete="off">
+                <label for="chatInput" class="visually-hidden">Type your message</label>
+                <input class="chat-input" id="chatInput" type="text" placeholder="Type your message..." maxlength="500">
+                <button class="chat-send" type="submit" aria-label="Send message">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- ═══════════════════════ ELEVENLABS WIDGET ═══════════════════════ -->
     <elevenlabs-convai agent-id="agent_0901knwg7hqsezr9nk7g49zh1e6x"></elevenlabs-convai>
     <script src="https://elevenlabs.io/convai-widget/index.js" async type="text/javascript"></script>
@@ -1823,7 +2402,7 @@
         revealElements.forEach(el => revealObserver.observe(el));
 
         // ── Smooth scroll for nav links ──
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        document.querySelectorAll('a[href^="#"]:not(.chat-bubble a)').forEach(anchor => {
             anchor.addEventListener('click', function(e) {
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
@@ -1837,6 +2416,374 @@
                 }
             });
         });
+
+        // ═══════════════════════════════════════════
+        // CHAT WIDGET — Self-contained AI assistant
+        // ═══════════════════════════════════════════
+        (function() {
+            const widget = document.getElementById('chat-widget');
+            const launcher = document.getElementById('chatLauncher');
+            const panel = document.getElementById('chatPanel');
+            const closeBtn = document.getElementById('chatClose');
+            const messages = document.getElementById('chatMessages');
+            const quickRow = document.getElementById('chatQuickReplies');
+            const form = document.getElementById('chatForm');
+            const input = document.getElementById('chatInput');
+            const badge = document.getElementById('chatBadge');
+
+            // ── Knowledge base ──
+            const KB = {
+                hours: 'Mon – Sat: 9:30 AM – 9:00 PM<br>Sunday: 10:00 AM – 7:00 PM',
+                emergency: '+91 9048 611 911',
+                emergencyLink: 'tel:+919048611911',
+                locations: [
+                    { city: 'Calicut', phone: '+91 9745 072 555', tel: '+919745072555' },
+                    { city: 'Kochi',   phone: '+91 9567 124 888', tel: '+919567124888' },
+                    { city: 'Kannur',  phone: '+91 9645 874 777', tel: '+919645874777' }
+                ],
+                services: {
+                    laser: { name: 'Laser Dentistry', desc: 'Minimally invasive treatments using state-of-the-art laser technology. Faster healing, less discomfort, precision results.' },
+                    invisalign: { name: 'Invisalign', desc: 'Certified Invisalign provider offering virtually invisible clear aligners with custom treatment plans.' },
+                    implants: { name: 'Dental Implants', desc: 'Premium titanium and zirconia implants with guided surgery. Same-day implant solutions available.' },
+                    cosmetic: { name: 'Cosmetic Treatments', desc: 'Smile makeovers including porcelain veneers, teeth whitening, bonding and gum contouring.' },
+                    pediatric: { name: 'Pediatric Dentistry', desc: 'Gentle, child-friendly care in a fun environment. Preventive treatments and early orthodontic assessments.' },
+                    orthodontics: { name: 'Orthodontics', desc: 'Traditional braces, ceramic braces and lingual orthodontics with 3D treatment planning.' }
+                }
+            };
+
+            // ── State ──
+            let botState = { step: 'IDLE', data: {} };
+            let pendingTimeout = null;
+
+            // ── Response templates (return HTML strings) ──
+            function tplHours() {
+                return `Our clinics are open every day:<div class="chat-card"><div class="chat-card-title">CLINIC HOURS</div><div class="chat-card-body">${KB.hours}</div></div>`;
+            }
+
+            function tplLocations() {
+                let html = 'We have three premium clinics across Kerala:';
+                KB.locations.forEach(loc => {
+                    html += `<div class="chat-card"><div class="chat-card-title">${loc.city.toUpperCase()}</div><div class="chat-card-body"><a href="tel:${loc.tel}">${loc.phone}</a></div></div>`;
+                });
+                return html;
+            }
+
+            function tplServices() {
+                let html = 'We offer six premium dental specialties:';
+                Object.values(KB.services).forEach(s => {
+                    html += `<div class="chat-card"><div class="chat-card-title">${s.name.toUpperCase()}</div><div class="chat-card-body">${s.desc}</div></div>`;
+                });
+                return html;
+            }
+
+            function tplService(key) {
+                const s = KB.services[key];
+                return `<strong>${s.name}</strong><div class="chat-card"><div class="chat-card-body">${s.desc}</div></div>Would you like to book a consultation for this?`;
+            }
+
+            function tplPricing() {
+                return `Our pricing depends on your specific treatment needs. We offer <strong>free initial consultations</strong> where our specialists assess your case and provide a transparent cost estimate. Would you like to book one?`;
+            }
+
+            function tplEmergency() {
+                return `For dental emergencies, please call our 24/7 hotline immediately:<a class="chat-emergency-btn" href="${KB.emergencyLink}"><svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>Call ${KB.emergency}</a>Our team is available around the clock.`;
+            }
+
+            function tplInternational() {
+                return `We warmly welcome international patients, especially from the GCC. Our services include:<div class="chat-card"><div class="chat-card-title">WHAT WE PROVIDE</div><div class="chat-card-body">• Multilingual interpreters (Arabic, English, Hindi, Malayalam)<br>• Travel & accommodation desk<br>• GCC insurance accepted (UAE, Saudi, Qatar, Oman, Bahrain, Kuwait)<br>• Fast-track appointments</div></div>Would you like us to arrange a consultation?`;
+            }
+
+            function tplDoctors() {
+                return `Our team includes <strong>25+ specialist doctors</strong> with postgraduate qualifications (MDS) across all dental specialties — many with international fellowships and Invisalign certifications. We match you to the right specialist based on your needs. Would you like to book a consultation?`;
+            }
+
+            function tplFallback() {
+                return `I'm not quite sure about that, but I can help you with:<br>• Booking an appointment<br>• Our services and specialties<br>• Clinic locations and hours<br>• International patient services<br>• Emergency care`;
+            }
+
+            // ── Initial greeting ──
+            const INITIAL_QUICK = [
+                { label: 'Book Appointment', value: 'book appointment' },
+                { label: 'Our Services', value: 'services' },
+                { label: 'Locations & Hours', value: 'locations and hours' },
+                { label: 'Emergency', value: 'emergency' }
+            ];
+
+            const POST_GREETING_QUICK = [
+                { label: 'Book Appointment', value: 'book appointment' },
+                { label: 'View Services', value: 'services' },
+                { label: 'Hours', value: 'hours' }
+            ];
+
+            // ── Intent router ──
+            function routeIntent(raw) {
+                const t = raw.toLowerCase().trim();
+
+                // Booking — always check first (high intent)
+                if (/\b(book|appointment|schedule|visit|reserve|slot)\b/.test(t)) {
+                    return { reply: 'Wonderful! I can help you book an appointment. Which clinic would you prefer?', bookingStart: true };
+                }
+                if (/\b(emergency|urgent|bleeding|accident|severe pain|broken)\b/.test(t)) {
+                    return { reply: tplEmergency(), quick: POST_GREETING_QUICK };
+                }
+                if (/\b(hour|time|open|clos(e|ing)|timing|when)\b/.test(t)) {
+                    return { reply: tplHours(), quick: POST_GREETING_QUICK };
+                }
+                if (/\b(location|where|address|clinic|branch|near)\b/.test(t)) {
+                    return { reply: tplLocations(), quick: [{label:'Book Appointment',value:'book appointment'},{label:'Hours',value:'hours'}] };
+                }
+                if (/\b(price|cost|fee|charge|how much|rate|expensive|affordab)/.test(t)) {
+                    return { reply: tplPricing(), quick: [{label:'Book Free Consultation',value:'book appointment'},{label:'View Services',value:'services'}] };
+                }
+                if (/\b(international|gcc|arabic|insurance|dubai|saudi|qatar|oman|abroad|foreign|travel desk|interpreter)\b/.test(t)) {
+                    return { reply: tplInternational(), quick: [{label:'Book Appointment',value:'book appointment'},{label:'Services',value:'services'}] };
+                }
+                if (/\b(implant)/.test(t)) {
+                    return { reply: tplService('implants'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(invisalign|aligner|straight)/.test(t)) {
+                    return { reply: tplService('invisalign'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(laser)/.test(t)) {
+                    return { reply: tplService('laser'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(child|kid|pediatric|paediatric|baby|toddler)/.test(t)) {
+                    return { reply: tplService('pediatric'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(cosmetic|whiten|venee?r|smile makeover|bond)/.test(t)) {
+                    return { reply: tplService('cosmetic'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(brace|ortho)/.test(t)) {
+                    return { reply: tplService('orthodontics'), quick: [{label:'Yes, Book Now',value:'book appointment'},{label:'Other Services',value:'services'}] };
+                }
+                if (/\b(service|treatment|procedure|offer|specialt|what do you do)\b/.test(t)) {
+                    return { reply: tplServices(), quick: [{label:'Book Appointment',value:'book appointment'},{label:'Emergency',value:'emergency'}] };
+                }
+                if (/\b(doctor|dentist|specialist|who|team|staff)\b/.test(t)) {
+                    return { reply: tplDoctors(), quick: [{label:'Book Consultation',value:'book appointment'},{label:'View Services',value:'services'}] };
+                }
+                if (/\b(hi|hello|hey|good (morning|afternoon|evening)|namaste|salam)\b/.test(t)) {
+                    return { reply: 'Hello! Welcome to Elite Dental Studio. How may I assist you today?', quick: INITIAL_QUICK };
+                }
+                if (/\b(thank|thanks|bye|goodbye)/.test(t)) {
+                    return { reply: 'You\'re most welcome! Feel free to reach out anytime. Have a wonderful day.', quick: INITIAL_QUICK };
+                }
+                return { reply: tplFallback(), quick: INITIAL_QUICK };
+            }
+
+            // ── Booking state machine ──
+            function handleBookingStep(raw) {
+                const t = raw.trim();
+                switch (botState.step) {
+                    case 'ASK_CLINIC': {
+                        const match = KB.locations.find(l => t.toLowerCase().includes(l.city.toLowerCase()));
+                        if (!match) {
+                            return { reply: 'Please choose one of our three locations:', quick: KB.locations.map(l => ({label:l.city,value:l.city})) };
+                        }
+                        botState.data.clinic = match.city;
+                        botState.step = 'ASK_NAME';
+                        return { reply: `Excellent choice — <strong>${match.city}</strong>. May I have your full name, please?` };
+                    }
+                    case 'ASK_NAME': {
+                        if (t.length < 2) {
+                            return { reply: 'Could you share your name so we know who to greet?' };
+                        }
+                        botState.data.name = t.replace(/[<>]/g, '');
+                        botState.step = 'ASK_PHONE';
+                        return { reply: `Thank you, <strong>${botState.data.name}</strong>. What's the best phone number to reach you?` };
+                    }
+                    case 'ASK_PHONE': {
+                        const digits = t.replace(/\D/g, '');
+                        if (digits.length < 10) {
+                            return { reply: 'That doesn\'t look like a complete number. Could you share a 10-digit phone number?' };
+                        }
+                        botState.data.phone = t.replace(/[<>]/g, '');
+                        botState.step = 'ASK_REASON';
+                        return { reply: 'Got it. What brings you in? (e.g., cleaning, implants, consultation, or a specific concern)' };
+                    }
+                    case 'ASK_REASON': {
+                        botState.data.reason = t.replace(/[<>]/g, '') || 'General consultation';
+                        botState.step = 'CONFIRM';
+                        const d = botState.data;
+                        const confirmHtml = `Please confirm your appointment details:<div class="chat-card"><div class="chat-card-title">APPOINTMENT SUMMARY</div><div class="chat-card-body"><strong>Clinic:</strong> ${d.clinic}<br><strong>Name:</strong> ${d.name}<br><strong>Phone:</strong> ${d.phone}<br><strong>For:</strong> ${d.reason}</div></div><button class="chat-confirm-btn" data-action="confirm-booking">Confirm Appointment</button>`;
+                        return { reply: confirmHtml };
+                    }
+                }
+                return null;
+            }
+
+            function finalizeBooking() {
+                const d = botState.data;
+                const lead = {
+                    timestamp: new Date().toISOString(),
+                    clinic: d.clinic,
+                    name: d.name,
+                    phone: d.phone,
+                    reason: d.reason,
+                    source: 'chat-widget'
+                };
+                console.log('%c[Elite Dental Studio] New appointment lead captured:', 'color:#c9a84c;font-weight:bold;font-size:13px;', lead);
+                botState = { step: 'IDLE', data: {} };
+                const doneMsg = `Thank you, <strong>${lead.name}</strong>! Your appointment request has been received. Our <strong>${lead.clinic}</strong> team will call you at <strong>${lead.phone}</strong> shortly to confirm your slot.<br><br>For urgent needs, please call <a href="${KB.emergencyLink}">${KB.emergency}</a>.`;
+                renderBot(doneMsg, [{label:'Start New Chat',value:'__reset__'}]);
+            }
+
+            // ── Rendering ──
+            function scrollToBottom() {
+                setTimeout(() => { messages.scrollTop = messages.scrollHeight; }, 20);
+            }
+
+            function renderUser(text) {
+                const el = document.createElement('div');
+                el.className = 'chat-msg user';
+                el.innerHTML = `<div class="chat-bubble">${escapeHtml(text)}</div>`;
+                messages.appendChild(el);
+                scrollToBottom();
+            }
+
+            function renderBot(html, quickReplies) {
+                const el = document.createElement('div');
+                el.className = 'chat-msg bot';
+                el.innerHTML = `<div class="chat-msg-avatar"><svg viewBox="0 0 24 24"><path d="M12 2C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="chat-bubble">${html}</div>`;
+                messages.appendChild(el);
+                renderQuickReplies(quickReplies || []);
+                scrollToBottom();
+            }
+
+            function renderTyping() {
+                const el = document.createElement('div');
+                el.className = 'chat-msg bot chat-typing-msg';
+                el.innerHTML = `<div class="chat-msg-avatar"><svg viewBox="0 0 24 24"><path d="M12 2C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></div><div class="chat-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>`;
+                messages.appendChild(el);
+                scrollToBottom();
+                return el;
+            }
+
+            function renderQuickReplies(list) {
+                quickRow.innerHTML = '';
+                list.forEach(qr => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'chat-chip';
+                    btn.textContent = qr.label;
+                    btn.dataset.value = qr.value;
+                    quickRow.appendChild(btn);
+                });
+            }
+
+            function escapeHtml(s) {
+                return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            }
+
+            // ── Bot turn: typing indicator then reply ──
+            function botTurn(replyFn, quick) {
+                const typingEl = renderTyping();
+                const delay = 500 + Math.random() * 400;
+                pendingTimeout = setTimeout(() => {
+                    typingEl.remove();
+                    if (typeof replyFn === 'string') {
+                        renderBot(replyFn, quick);
+                    } else {
+                        replyFn();
+                    }
+                }, delay);
+            }
+
+            // ── Main input handler ──
+            function processInput(raw) {
+                if (!raw || !raw.trim()) return;
+                const text = raw.trim();
+
+                // Reset command
+                if (text === '__reset__') {
+                    botState = { step: 'IDLE', data: {} };
+                    messages.innerHTML = '';
+                    greet();
+                    return;
+                }
+
+                renderUser(text);
+
+                // If in booking flow, check if user wants to abandon (has clear new intent)
+                const isInBooking = botState.step !== 'IDLE';
+                const looksLikeEscape = isInBooking && /\b(emergency|urgent|pricing|service|hour|location|cancel|stop|nevermind)\b/i.test(text) && botState.step !== 'CONFIRM';
+
+                if (isInBooking && !looksLikeEscape) {
+                    const result = handleBookingStep(text);
+                    if (result) {
+                        botTurn(result.reply, result.quick || []);
+                        return;
+                    }
+                }
+
+                if (looksLikeEscape) {
+                    botState = { step: 'IDLE', data: {} };
+                }
+
+                const result = routeIntent(text);
+                if (result.bookingStart) {
+                    botState = { step: 'ASK_CLINIC', data: {} };
+                    botTurn(result.reply, KB.locations.map(l => ({label:l.city,value:l.city})));
+                } else {
+                    botTurn(result.reply, result.quick || []);
+                }
+            }
+
+            // ── Initial greeting ──
+            let greeted = false;
+            function greet() {
+                if (greeted) return;
+                greeted = true;
+                botTurn('Hello! I\'m your <strong>Elite Dental Assistant</strong>. How may I help you today?', INITIAL_QUICK);
+            }
+
+            // ── Open / close ──
+            function openChat() {
+                widget.classList.add('open');
+                badge.style.display = 'none';
+                if (!greeted) greet();
+                setTimeout(() => input.focus(), 320);
+            }
+
+            function closeChat() {
+                widget.classList.remove('open');
+            }
+
+            // ── Event listeners ──
+            launcher.addEventListener('click', openChat);
+            closeBtn.addEventListener('click', closeChat);
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const val = input.value;
+                input.value = '';
+                processInput(val);
+            });
+
+            // Quick-reply delegation
+            quickRow.addEventListener('click', (e) => {
+                const chip = e.target.closest('.chat-chip');
+                if (!chip) return;
+                processInput(chip.dataset.value);
+            });
+
+            // Confirm button delegation (inside messages)
+            messages.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action="confirm-booking"]');
+                if (!btn) return;
+                btn.disabled = true;
+                btn.textContent = 'Confirmed ✓';
+                btn.style.opacity = '0.7';
+                setTimeout(finalizeBooking, 400);
+            });
+
+            // Keyboard: Esc closes
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && widget.classList.contains('open')) {
+                    closeChat();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
